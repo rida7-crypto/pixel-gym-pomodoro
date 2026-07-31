@@ -1,0 +1,80 @@
+<svg viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1225"/>
+      <stop offset="100%" stop-color="#241833"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .sky { fill: url(#skyfade); }
+    .branch { stroke: #3a2a2f; stroke-width: 5; fill: none; stroke-linecap: round; }
+    .blossom {
+      fill: #f4a9c9;
+      animation: sway 4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .blossom.b2 { animation-delay: 0.6s; fill: #f7c3d8; }
+    .blossom.b3 { animation-delay: 1.2s; fill: #eb8fb8; }
+    .blossom.b4 { animation-delay: 1.8s; fill: #f4a9c9; }
+    .blossom.b5 { animation-delay: 0.3s; fill: #f7c3d8; }
+
+    .petal {
+      fill: #f4a9c9;
+      animation: fall linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(4deg); }
+    }
+    @keyframes fall {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      8%   { opacity: 1; }
+      100% { transform: translate(-60px, 190px) rotate(260deg); opacity: 0; }
+    }
+  </style>
+
+  <rect class="sky" x="0" y="0" width="700" height="180" rx="12"/>
+
+  <!-- trunk and branches -->
+  <path class="branch" d="M40 180 C 50 120, 70 100, 110 90"/>
+  <path class="branch" d="M110 90 C 140 80, 170 85, 200 60"/>
+  <path class="branch" d="M110 90 C 130 100, 150 110, 190 105"/>
+  <path class="branch" d="M200 60 C 220 45, 250 40, 280 25"/>
+  <path class="branch" d="M200 60 C 215 70, 235 78, 265 75"/>
+
+  <!-- blossom clusters -->
+  <g>
+    <circle class="blossom b1" cx="108" cy="86" r="9"/>
+    <circle class="blossom b2" cx="122" cy="94" r="7"/>
+    <circle class="blossom b3" cx="96" cy="98" r="6"/>
+    <circle class="blossom b4" cx="198" cy="57" r="9"/>
+    <circle class="blossom b5" cx="212" cy="66" r="7"/>
+    <circle class="blossom b1" cx="185" cy="102" r="6"/>
+    <circle class="blossom b2" cx="278" cy="22" r="9"/>
+    <circle class="blossom b3" cx="292" cy="32" r="7"/>
+    <circle class="blossom b4" cx="262" cy="30" r="6"/>
+    <circle class="blossom b5" cx="264" cy="72" r="8"/>
+    <circle class="blossom b1" cx="250" cy="82" r="6"/>
+  </g>
+
+  <!-- falling petals, staggered across the width -->
+  <g>
+    <circle class="petal" cx="150" cy="0" r="4" style="animation-duration:5.2s; animation-delay:0s;"/>
+    <circle class="petal" cx="260" cy="0" r="3.5" style="animation-duration:6.1s; animation-delay:1.1s;"/>
+    <circle class="petal" cx="340" cy="0" r="4" style="animation-duration:4.8s; animation-delay:2.3s;"/>
+    <circle class="petal" cx="420" cy="0" r="3" style="animation-duration:5.6s; animation-delay:0.6s;"/>
+    <circle class="petal" cx="480" cy="0" r="4" style="animation-duration:6.4s; animation-delay:1.8s;"/>
+    <circle class="petal" cx="540" cy="0" r="3.5" style="animation-duration:5s; animation-delay:2.9s;"/>
+    <circle class="petal" cx="600" cy="0" r="4" style="animation-duration:5.9s; animation-delay:0.9s;"/>
+    <circle class="petal" cx="650" cy="0" r="3" style="animation-duration:4.6s; animation-delay:1.5s;"/>
+    <circle class="petal" cx="200" cy="0" r="3" style="animation-duration:5.4s; animation-delay:3.2s;"/>
+    <circle class="petal" cx="380" cy="0" r="3.5" style="animation-duration:6.2s; animation-delay:2s;"/>
+  </g>
+
+  <text x="350" y="150" text-anchor="middle" font-family="Courier New, monospace" font-size="13" letter-spacing="4" fill="#c9a8bd">PIXEL GYM POMODORO</text>
+</svg>
