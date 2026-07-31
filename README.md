@@ -41,7 +41,23 @@ This is what sets it apart from a typical timer app: there is no window chrome, 
 - **Full timer controls** — start work, start break, pause/resume, and a context-aware reset that restores the current mode's default duration
 
 ---
+## Preview
 
+
+A full walkthrough of the app — Home Screen, Work Mode, and Rest Mode — is available below.
+
+[![Watch the demo]
+
+
+https://github.com/user-attachments/assets/ba755933-b872-4896-a995-b6851005093d
+
+
+The demo covers:
+- **Home Screen** — the landing sanctuary view
+- **Work Mode** — the panda's active training animation during focus sessions
+- **Rest Mode** — the recovery animation during breaks
+
+---
 ## Tech Stack
 
 | Layer | Technology |
@@ -111,24 +127,6 @@ npm run build
 4. Use **Pause** and **Resume** to control the timer without losing progress.
 5. When a session ends, a chime plays and a banner prompts you to move to the next session.
 6. Use the home icon at any time to return to the landing screen.
-
----
-
-## Preview
-
-
-A full walkthrough of the app — Home Screen, Work Mode, and Rest Mode — is available below.
-
-[![Watch the demo]
-
-
-https://github.com/user-attachments/assets/ba755933-b872-4896-a995-b6851005093d
-
-
-The demo covers:
-- **Home Screen** — the landing sanctuary view
-- **Work Mode** — the panda's active training animation during focus sessions
-- **Rest Mode** — the recovery animation during breaks
 
 ---
 
