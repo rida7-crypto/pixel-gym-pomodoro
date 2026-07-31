@@ -1,25 +1,6 @@
 <div align="center">
 
-<!--
-Add zen-panda-corner.svg alongside cherry-blossom-banner.svg (repo root or
-assets/). The align="right" below floats it into the top-right corner next
-to the title, matching the corner-mascot placement style. Swap the src for
-the raw.githubusercontent.com URL once pushed if you want it to render
-reliably outside the repo page too.
--->
 <img src="./zen-panda-corner.svg" width="72" align="right" alt="zen panda corner mascot">
-
-# Pixel Gym Pomodoro
-
-<!--
-Add cherry-blossom-banner.svg to the repo root (or an "assets/" folder), then
-either keep the relative path below, or swap in the raw.githubusercontent.com
-URL once it's pushed — same pattern as the animated banner on your profile
-repo (rida7-crypto/rida7-crypto), which loads assets/network.svg the same way.
-Using the raw URL instead of a relative path guarantees it renders correctly
-everywhere the README is embedded, not just on the repo page itself:
-  https://raw.githubusercontent.com/rida7-crypto/pixel-gym-pomodoro/main/cherry-blossom-banner.svg
--->
 
 [![cherry blossom banner](./cherry-blossom-banner.svg)](./cherry-blossom-banner.svg)
 
