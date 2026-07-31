@@ -1,0 +1,72 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .pixel { shape-rendering: crispEdges; }
+
+    #zen-aura {
+      animation: aura-pulse 2.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    #zen-body {
+      animation: zen-float 2.8s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .petal-zen {
+      animation: petal-fall 3.6s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+    }
+    .petal-zen:nth-of-type(1) { animation-delay: 0s; }
+    .petal-zen:nth-of-type(2) { animation-delay: 0.8s; }
+    .petal-zen:nth-of-type(3) { animation-delay: 1.6s; }
+    .petal-zen:nth-of-type(4) { animation-delay: 2.4s; }
+    .petal-zen:nth-of-type(5) { animation-delay: 0.4s; }
+
+    @keyframes aura-pulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.35; }
+      50%      { transform: scale(1.25); opacity: 0.12; }
+    }
+    @keyframes zen-float {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-4px); }
+    }
+    @keyframes petal-fall {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translate(-14px, 58px) rotate(180deg); opacity: 0; }
+    }
+  </style>
+
+  <rect x="0" y="0" width="64" height="64" fill="transparent"/>
+
+  <!-- Pulsing Pink Energy Orb Background -->
+  <circle id="zen-aura" cx="32" cy="32" r="18" fill="#ff9ecd" opacity="0.4" filter="blur(4px)"/>
+
+  <!-- 5 Falling Cherry Blossom Petals -->
+  <rect class="petal-zen pixel" x="8" y="2" width="2" height="2" fill="#ff9ecd"/>
+  <rect class="petal-zen pixel" x="22" y="0" width="2" height="2" fill="#ffd1e8"/>
+  <rect class="petal-zen pixel" x="35" y="4" width="2" height="2" fill="#ffb6da"/>
+  <rect class="petal-zen pixel" x="48" y="1" width="2" height="2" fill="#ff9ecd"/>
+  <rect class="petal-zen pixel" x="16" y="5" width="2" height="2" fill="#ffd1e8"/>
+
+  <!-- Floating Zen Panda -->
+  <g id="zen-body" class="pixel">
+    <rect x="22" y="16" width="6" height="6" fill="#111111"/>
+    <rect x="36" y="16" width="6" height="6" fill="#111111"/>
+    <rect x="20" y="20" width="24" height="14" fill="#FFFFFF"/>
+    <rect x="22" y="18" width="20" height="18" fill="#FFFFFF"/>
+    <rect x="23" y="26" width="6" height="1" fill="#111111"/>
+    <rect x="35" y="26" width="6" height="1" fill="#111111"/>
+    <rect x="21" y="29" width="3" height="2" fill="#ff9ecd"/>
+    <rect x="40" y="29" width="3" height="2" fill="#ff9ecd"/>
+    <rect x="30" y="29" width="4" height="1" fill="#111111"/>
+    <rect x="22" y="34" width="20" height="11" fill="#1d3557"/>
+    <rect x="23" y="35" width="18" height="9" fill="#457b9d"/>
+    <rect x="22" y="38" width="20" height="2" fill="#ff4d6d"/>
+    <rect x="18" y="45" width="10" height="4" fill="#111111"/>
+    <rect x="36" y="45" width="10" height="4" fill="#111111"/>
+    <rect x="29" y="40" width="6" height="4" fill="#111111"/>
+  </g>
+</svg>
