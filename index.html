@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sakura Dojo Pomodoro</title>
+<style>
+  :root {
+    --border-color: #8B5A2B;
+    --board-grad-1: #3d2314;
+    --board-grad-2: #27160b;
+    --timer-color: #ffd166;
+    --timer-glow: rgba(255, 209, 102, 0.4);
+    --accent-color: #e3b782;
+    --scene-tint: rgba(45, 27, 14, 0.65);
+    --aura-color: #ff9ecd;
+  }
+
+  body.zen-mode {
+    --border-color: #d9748f;
+    --board-grad-1: #4a1f33;
+    --board-grad-2: #2b1220;
+    --timer-color: #ffd9e6;
+    --timer-glow: rgba(255, 158, 205, 0.45);
+    --accent-color: #f2a9c4;
+    --scene-tint: rgba(58, 20, 38, 0.7);
+    --aura-color: #ffe9b3;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background: transparent !important;
+    font-family: 'Courier New', monospace;
+    color: #fceade;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    -webkit-app-region: drag;
+  }
+
+  .widget-container {
+    width: 240px;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  /* Titlebar */
+  .titlebar {
+    width: 100%;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    -webkit-app-region: drag;
+    padding: 0 4px;
+  }
+
+  .titlebar-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    -webkit-app-region: no-drag;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .dot.red { background-color: #ff5f56; border: 1px solid #e0443e; }
+
+  /* House Home Button */
+  .home-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 0;
+    line-height: 1;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+    transition: transform 0.1s ease;
+    display: none;
+  }
+  .home-btn.visible {
+    display: inline-block;
+  }
+  .home-btn:hover { transform: scale(1.2); }
+
+  .app-title {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--accent-color);
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  }
+
+  /* Circular Stage Scene */
+  .scene-box {
+    width: 150px;
+    height: 150px;
+    position: relative;
+    border-radius: 50%;
+    background: var(--scene-tint);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(227, 183, 130, 0.2);
+    border: 3px solid var(--border-color);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-app-region: drag;
+    transition: background 0.6s ease, border-color 0.6s ease;
+    z-index: 2;
+  }
+
+  .view-container {
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+  .view-container.active {
+    display: block;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
+  }
+
+  /* Lantern Dropdown Toggle */
+  .lantern-container {
+    margin-top: -10px; /* Pull it slightly under the circle */
+    z-index: 3;
+    -webkit-app-region: no-drag;
+  }
+
+  .lantern-btn {
+    background: var(--board-grad-2);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+    color: var(--timer-color);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.7);
+    transition: all 0.3s ease;
+    outline: none;
+  }
+
+  .lantern-btn:hover {
+    background: var(--board-grad-1);
+    transform: translateY(2px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+  }
+
+  .lantern-arrow {
+    font-size: 9px;
+    color: var(--accent-color);
+    transition: transform 0.3s ease;
+  }
+
+  .lantern-time {
+    text-shadow: 0 0 5px var(--timer-glow);
+  }
+
+  /* Panels with Dropdown Animation */
+  .panel-box {
+    text-align: center;
+    background: linear-gradient(135deg, var(--board-grad-1), var(--board-grad-2));
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    width: 85%;
+    -webkit-app-region: drag;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin 0.3s ease, padding 0.3s ease, border-width 0.3s ease;
+    max-height: 250px;
+    opacity: 1;
+    overflow: hidden;
+  }
+
+  .panel-box.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: -10px;
+    border-width: 0;
+    box-shadow: none;
+  }
+
+  .timer {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--timer-color);
+    text-shadow: 0 0 8px var(--timer-glow);
+  }
+  .mode {
+    font-size: 8px;
+    color: var(--accent-color);
+    letter-spacing: 1px;
+    margin-top: -2px;
+  }
+
+  .controls {
+    width: 95%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: linear-gradient(135deg, var(--board-grad-1), var(--board-grad-2));
+    padding: 8px;
+    border-radius: 10px;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    -webkit-app-region: no-drag;
+    transition: background 0.6s ease, border-color 0.6s ease;
+  }
+
+  .mode-split {
+    display: flex;
+    gap: 4px;
+  }
+
+  .mode-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mode-input {
+    width: 100%;
+    background: #1a0f07;
+    border: 1px solid var(--border-color);
+    color: var(--timer-color);
+    text-align: center;
+    padding: 2px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 10px;
+    box-sizing: border-box;
+  }
+  .mode-input::placeholder {
+    color: var(--border-color);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  /* Buttons */
+  .pixel-btn {
+    width: 100%;
+    background: linear-gradient(to bottom, #a06532, #6b421a);
+    color: #fceade;
+    border: 1px solid #4a2c10;
+    padding: 4px;
+    font-family: inherit;
+    font-size: 9px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.1s;
+    text-align: center;
+    -webkit-app-region: no-drag;
+  }
+  .pixel-btn:hover { background: linear-gradient(to bottom, #b57339, #7d4d20); border-color: #ffd166; }
+  .pixel-btn.primary { background: linear-gradient(to bottom, #d90429, #8d0801); border-color: #ef233c; }
+  .pixel-btn.primary:hover { background: linear-gradient(to bottom, #ef233c, #d90429); }
+  .pixel-btn.zen-btn { background: linear-gradient(to bottom, #7b2cbf, #3c096c); border-color: #9d4edd; }
+  .pixel-btn.zen-btn:hover { background: linear-gradient(to bottom, #9d4edd, #7b2cbf); }
+
+  /* Animation Control State */
+  #run-lean, #run-leg-left, #run-leg-right, #run-arm-left, #run-arm-right,
+  #run-ground, #zen-body, #zen-aura, .petal-run, .petal-zen, .home-petal {
+    animation-play-state: paused !important;
+  }
+  body.timer-active #run-lean,
+  body.timer-active #run-leg-left,
+  body.timer-active #run-leg-right,
+  body.timer-active #run-arm-left,
+  body.timer-active #run-arm-right,
+  body.timer-active #run-ground,
+  body.timer-active #zen-body,
+  body.timer-active #zen-aura,
+  body.timer-active .petal-run,
+  body.timer-active .petal-zen {
+    animation-play-state: running !important;
+  }
+  .home-petal {
+    animation-play-state: running !important;
+  }
+
+  /* Animations */
+  #run-lean { animation: bodyLean 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes bodyLean {
+    0%   { transform: translateY(0px) rotate(6deg); }
+    50%  { transform: translateY(-3px) rotate(4deg); }
+    100% { transform: translateY(0px) rotate(6deg); }
+  }
+  #run-leg-left { animation: legStrideL 1.1s cubic-bezier(.45,0,.55,1) infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  #run-leg-right { animation: legStrideR 1.1s cubic-bezier(.45,0,.55,1) infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  @keyframes legStrideL {
+    0%   { transform: rotate(38deg); }
+    50%  { transform: rotate(-38deg); }
+    100% { transform: rotate(38deg); }
+  }
+  @keyframes legStrideR {
+    0%   { transform: rotate(-38deg); }
+    50%  { transform: rotate(38deg); }
+    100% { transform: rotate(-38deg); }
+  }
+  #run-arm-left { animation: armSwingL 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  #run-arm-right { animation: armSwingR 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  @keyframes armSwingL {
+    0%   { transform: rotate(-40deg); }
+    50%  { transform: rotate(40deg); }
+    100% { transform: rotate(-40deg); }
+  }
+  @keyframes armSwingR {
+    0%   { transform: rotate(40deg); }
+    50%  { transform: rotate(-40deg); }
+    100% { transform: rotate(40deg); }
+  }
+  #run-ground { animation: groundScroll 0.9s linear infinite; }
+  @keyframes groundScroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-16px); }
+  }
+  .petal-run { animation: petalWindRun 3s linear infinite; }
+  @keyframes petalWindRun {
+    0%   { transform: translate(70px, -10px) rotate(0deg); opacity: 0; }
+    50%  { opacity: 1; }
+    100% { transform: translate(-20px, 60px) rotate(200deg); opacity: 0; }
+  }
+
+  #zen-body { animation: floatZen 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes floatZen {
+    0%, 100% { transform: translateY(0px) scaleY(1); }
+    50%      { transform: translateY(-4px) scaleY(1.02); }
+  }
+  #zen-aura { animation: auraPulse 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes auraPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.95); }
+    50%      { opacity: 0.7; transform: scale(1.1); }
+  }
+  .petal-zen, .home-petal { animation: petalFallZen linear infinite; }
+  @keyframes petalFallZen {
+    0%   { transform: translate(0px, -10px) rotate(0deg); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translate(-10px, 65px) rotate(180deg); opacity: 0; }
+  }
+
+  @keyframes pulseAlert {
+    0% { transform: translateX(-50%) scale(1); filter: brightness(1); }
+    100% { transform: translateX(-50%) scale(1.05); filter: brightness(1.2); }
+  }
+</style>
+</head>
+<body>
+
+<div class="widget-container">
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <button id="close-btn" class="dot red" title="Close"></button>
+      <button id="home-btn" class="home-btn" title="Home Screen">🏠</button>
+    </div>
+    <span class="app-title" id="title-text">SAKURA DOJO 🌸</span>
+  </div>
+
+  <!-- Circular Stage Scene -->
+  <div class="scene-box">
+    <!-- HOME VIEW -->
+    <div id="home-view" class="view-container active">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="64" height="64" fill="transparent"/>
+        <circle cx="32" cy="30" r="22" fill="#22130b" stroke="#e3b782" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+        
+        <rect class="home-petal" x="15" y="2" width="2" height="2" fill="#ff9ecd" style="animation-duration:4s; animation-delay:0s;"/>
+        <rect class="home-petal" x="35" y="0" width="2" height="2" fill="#ffd1e8" style="animation-duration:5s; animation-delay:1.5s;"/>
+        <rect class="home-petal" x="45" y="5" width="2" height="2" fill="#ffb6da" style="animation-duration:4.5s; animation-delay:0.7s;"/>
+
+        <!-- Pixel Hut -->
+        <polygon points="38,36 50,28 62,36" fill="#8B5A2B"/>
+        <rect x="42" y="36" width="16" height="12" fill="#a06532"/>
+        <rect x="47" y="40" width="4" height="8" fill="#3d2314"/>
+
+        <!-- Cherry Blossom Tree -->
+        <rect x="16" y="28" width="4" height="20" fill="#5a3a22"/>
+        <rect x="12" y="24" width="3" height="6" fill="#5a3a22"/>
+        <rect x="8" y="14" width="16" height="12" fill="#ff9ecd"/>
+        <rect x="6" y="18" width="20" height="8" fill="#ffb6da"/>
+        <rect x="10" y="10" width="12" height="6" fill="#ffd1e8"/>
+
+        <!-- Small Cute Panda -->
+        <g>
+          <rect x="22" y="42" width="4" height="4" fill="#111111"/>
+          <rect x="30" y="42" width="4" height="4" fill="#111111"/>
+          <rect x="21" y="44" width="15" height="10" fill="#FFFFFF"/>
+          <rect x="22" y="46" width="5" height="5" fill="#111111"/>
+          <rect x="29" y="46" width="5" height="5" fill="#111111"/>
+          <rect x="26" y="49" width="3" height="2" fill="#111111"/>
+          <rect x="22" y="54" width="4" height="3" fill="#111111"/>
+          <rect x="30" y="54" width="4" height="3" fill="#111111"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- WORK VIEW -->
+    <div id="work-view" class="view-container">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="64" height="64" fill="transparent"/>
+        <circle cx="32" cy="30" r="22" fill="#22130b" stroke="#e3b782" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+        <g id="run-ground">
+          <rect x="0" y="52" width="16" height="3" fill="#4a2c10"/>
+          <rect x="20" y="52" width="16" height="3" fill="#4a2c10"/>
+          <rect x="40" y="52" width="16" height="3" fill="#4a2c10"/>
+          <rect x="60" y="52" width="16" height="3" fill="#4a2c10"/>
+        </g>
+        <rect class="petal-run" x="0" y="0" width="2" height="2" fill="#ff9ecd" style="animation-delay:0s"/>
+        <rect class="petal-run" x="0" y="0" width="2" height="2" fill="#ffd1e8" style="animation-delay:0.4s"/>
+        <g id="run-lean">
+          <g id="run-staff-back">
+            <rect x="16" y="30" width="34" height="2" fill="#8B5A2B" transform="rotate(-22 32 31)"/>
+            <rect x="17" y="31" width="32" height="1" fill="#DEB887" transform="rotate(-22 32 31)"/>
+          </g>
+          <g id="run-leg-left"><rect x="24" y="44" width="6" height="6" fill="#111111"/></g>
+          <g id="run-leg-right"><rect x="34" y="44" width="6" height="6" fill="#111111"/></g>
+          <g id="run-arm-left"><rect x="20" y="34" width="4" height="8" fill="#111111"/></g>
+          <g id="run-arm-right"><rect x="40" y="34" width="4" height="8" fill="#111111"/></g>
+          <rect x="22" y="32" width="20" height="13" fill="#1d3557"/>
+          <rect x="23" y="33" width="18" height="11" fill="#457b9d"/>
+          <rect x="22" y="37" width="20" height="2" fill="#ff4d6d"/>
+          <rect x="22" y="14" width="6" height="6" fill="#111111"/>
+          <rect x="36" y="14" width="6" height="6" fill="#111111"/>
+          <rect x="20" y="18" width="24" height="14" fill="#FFFFFF"/>
+          <rect x="22" y="16" width="20" height="18" fill="#FFFFFF"/>
+          <rect x="22" y="21" width="7" height="7" fill="#111111"/>
+          <rect x="35" y="21" width="7" height="7" fill="#111111"/>
+          <rect x="24" y="22" width="3" height="3" fill="#FFFFFF"/>
+          <rect x="37" y="22" width="3" height="3" fill="#FFFFFF"/>
+          <rect x="21" y="27" width="3" height="2" fill="#ff9ecd"/>
+          <rect x="40" y="27" width="3" height="2" fill="#ff9ecd"/>
+          <rect x="30" y="26" width="4" height="2" fill="#111111"/>
+          <rect x="30" y="6" width="4" height="3" fill="#c9973b"/>
+          <rect x="27" y="9" width="10" height="3" fill="#c9973b"/>
+          <rect x="20" y="12" width="24" height="2" fill="#8b6b2f"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- REST VIEW -->
+    <div id="rest-view" class="view-container">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="64" height="64" fill="transparent"/>
+        <circle id="zen-aura" cx="32" cy="32" r="18" fill="#ff9ecd" opacity="0.4" filter="blur(4px)"/>
+        <rect class="petal-zen" x="8" y="2" width="2" height="2" fill="#ff9ecd" style="animation-duration:3.5s; animation-delay:0s;"/>
+        <rect class="petal-zen" x="22" y="0" width="2" height="2" fill="#ffd1e8" style="animation-duration:4.2s; animation-delay:0.8s;"/>
+        <rect class="petal-zen" x="35" y="4" width="2" height="2" fill="#ffb6da" style="animation-duration:3.8s; animation-delay:1.5s;"/>
+        <rect class="petal-zen" x="48" y="1" width="2" height="2" fill="#ff9ecd" style="animation-duration:4.5s; animation-delay:0.3s;"/>
+        <rect class="petal-zen" x="16" y="5" width="2" height="2" fill="#ffd1e8" style="animation-duration:3.9s; animation-delay:2.0s;"/>
+        <g id="zen-body">
+          <rect x="22" y="16" width="6" height="6" fill="#111111"/>
+          <rect x="36" y="16" width="6" height="6" fill="#111111"/>
+          <rect x="20" y="20" width="24" height="14" fill="#FFFFFF"/>
+          <rect x="22" y="18" width="20" height="18" fill="#FFFFFF"/>
+          <rect x="23" y="26" width="6" height="1" fill="#111111"/>
+          <rect x="35" y="26" width="6" height="1" fill="#111111"/>
+          <rect x="21" y="29" width="3" height="2" fill="#ff9ecd"/>
+          <rect x="40" y="29" width="3" height="2" fill="#ff9ecd"/>
+          <rect x="30" y="29" width="4" height="1" fill="#111111"/>
+          <rect x="22" y="34" width="20" height="11" fill="#1d3557"/>
+          <rect x="23" y="35" width="18" height="9" fill="#457b9d"/>
+          <rect x="22" y="38" width="20" height="2" fill="#ff4d6d"/>
+          <rect x="18" y="45" width="10" height="4" fill="#111111"/>
+          <rect x="36" y="45" width="10" height="4" fill="#111111"/>
+          <rect x="29" y="40" width="6" height="4" fill="#111111"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Lantern Dropdown Toggle Button -->
+  <div class="lantern-container">
+    <button id="lantern-toggle" class="lantern-btn" title="Toggle Menu">
+      <!-- Minimalist SVG Lantern -->
+      <svg viewBox="0 0 24 24" width="14" height="14">
+        <rect x="9" y="2" width="6" height="2" fill="var(--border-color)"/>
+        <rect x="7" y="4" width="10" height="12" fill="var(--timer-color)" rx="3"/>
+        <line x1="12" y1="4" x2="12" y2="16" stroke="var(--board-grad-1)" stroke-width="1"/>
+        <rect x="9" y="16" width="6" height="2" fill="var(--border-color)"/>
+        <path d="M12 18 L12 23 M10 19 L9 22 M14 19 L15 22" stroke="var(--accent-color)" stroke-width="1" fill="none"/>
+      </svg>
+      <!-- Time displays here when minimized in Work/Rest mode -->
+      <span id="lantern-time" class="lantern-time" style="display: none;">25:00</span>
+      <span id="lantern-arrow" class="lantern-arrow">▲</span>
+    </button>
+  </div>
+
+  <!-- Dynamic Bottom Panel (Now Collapsible!) -->
+  <div id="dynamic-panel" class="panel-box">
+    <div id="home-panel-content">
+      <div class="timer" style="font-size: 16px; margin-bottom: 4px;">SAKURA SANCTUARY</div>
+      <div class="mode" style="margin-bottom: 8px;">Choose your path</div>
+      <div style="display: flex; gap: 4px;">
+        <button id="home-work-btn" class="pixel-btn primary">Start Work</button>
+        <button id="home-rest-btn" class="pixel-btn zen-btn">Start Break</button>
+      </div>
+    </div>
+
+    <div id="timer-panel-content" style="display: none;">
+      <div id="timer-display" class="timer">25:00</div>
+      <div id="mode-label" class="mode">TRAINING SESSION</div>
+      <div class="controls" style="width: 100%; box-sizing: border-box; margin-top: 6px; border: none; background: none; padding: 0; box-shadow: none;">
+        <div class="mode-split">
+          <div class="mode-col">
+            <input type="number" id="work-input" class="mode-input" placeholder="25" min="1" max="120">
+            <button id="force-work-btn" class="pixel-btn primary">Work</button>
+          </div>
+          <div class="mode-col">
+            <input type="number" id="rest-input" class="mode-input" placeholder="5" min="1" max="60">
+            <button id="force-rest-btn" class="pixel-btn zen-btn">Break</button>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button id="pause-btn" class="pixel-btn">Pause</button>
+          <button id="reset-btn" class="pixel-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
