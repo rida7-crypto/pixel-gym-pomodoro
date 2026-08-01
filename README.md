@@ -1,3 +1,6 @@
+![Release](https://img.shields.io/github/v/release/rida7-crypto/pixel-gym-pomodoro?include_prereleases&color=ff9ecd&label=Release)
+![Downloads](https://img.shields.io/github/downloads/rida7-crypto/pixel-gym-pomodoro/total?color=ffd166&label=Downloads)
+![Platform](https://img.shields.io/badge/platform-Windows-blue)
 <div align="center">
 
 <img src="./zen-panda-corner.svg" width="72" align="right" alt="zen panda corner mascot">
