@@ -49,6 +49,7 @@
     align-items: center;
     gap: 6px;
     padding-top: 4px;
+    position: relative; /* anchors the notification banner inside the widget bounds */
   }
 
   /* Titlebar */
@@ -139,7 +140,7 @@
 
   /* Lantern Dropdown Toggle */
   .lantern-container {
-    margin-top: -10px; /* Pull it slightly under the circle */
+    margin-top: -10px;
     z-index: 3;
     -webkit-app-region: no-drag;
   }
@@ -502,7 +503,6 @@
   <!-- Lantern Dropdown Toggle Button -->
   <div class="lantern-container">
     <button id="lantern-toggle" class="lantern-btn" title="Toggle Menu">
-      <!-- Minimalist SVG Lantern -->
       <svg viewBox="0 0 24 24" width="14" height="14">
         <rect x="9" y="2" width="6" height="2" fill="var(--border-color)"/>
         <rect x="7" y="4" width="10" height="12" fill="var(--timer-color)" rx="3"/>
@@ -510,13 +510,12 @@
         <rect x="9" y="16" width="6" height="2" fill="var(--border-color)"/>
         <path d="M12 18 L12 23 M10 19 L9 22 M14 19 L15 22" stroke="var(--accent-color)" stroke-width="1" fill="none"/>
       </svg>
-      <!-- Time displays here when minimized in Work/Rest mode -->
       <span id="lantern-time" class="lantern-time" style="display: none;">25:00</span>
       <span id="lantern-arrow" class="lantern-arrow">▲</span>
     </button>
   </div>
 
-  <!-- Dynamic Bottom Panel (Now Collapsible!) -->
+  <!-- Dynamic Bottom Panel -->
   <div id="dynamic-panel" class="panel-box">
     <div id="home-panel-content">
       <div class="timer" style="font-size: 16px; margin-bottom: 4px;">SAKURA SANCTUARY</div>
