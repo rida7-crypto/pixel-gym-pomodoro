@@ -76,5 +76,6 @@
     <circle class="petal" cx="380" cy="0" r="3.5" style="animation-duration:6.2s; animation-delay:2s;"/>
   </g>
 
-  <text x="350" y="150" text-anchor="middle" font-family="Courier New, monospace" font-size="25" letter-spacing="4" fill="#c9a8bd">PIXEL GYM POMODORO</text>
+  <!-- Title Text -->
+  <text x="350" y="138" text-anchor="middle" font-family="Courier New, monospace" font-size="32" letter-spacing="4" fill="#c9a8bd">PIXEL GYM POMODORO</text>
 </svg>
