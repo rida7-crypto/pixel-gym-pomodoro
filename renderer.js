@@ -47,6 +47,11 @@ function updateDisplay() {
     const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     timerDisplay.textContent = formattedTime;
     lanternTime.textContent = formattedTime;
+
+    if (pauseBtn && !isRunning) {
+        const fullTime = (isWorkMode ? workMinutes : restMinutes) * 60;
+        pauseBtn.textContent = remainingSeconds === fullTime ? 'Start' : (remainingSeconds > 0 ? 'Resume' : 'Pause');
+    }
 }
 
 let audioCtx = null;
@@ -82,7 +87,12 @@ function setRunningState(running) {
     isRunning = running;
     document.body.classList.toggle('timer-active', running);
     if (pauseBtn) {
-        pauseBtn.textContent = running ? 'Pause' : (remainingSeconds > 0 ? 'Resume' : 'Pause');
+        if (running) {
+            pauseBtn.textContent = 'Pause';
+        } else {
+            const fullTime = (isWorkMode ? workMinutes : restMinutes) * 60;
+            pauseBtn.textContent = remainingSeconds === fullTime ? 'Start' : (remainingSeconds > 0 ? 'Resume' : 'Pause');
+        }
     }
 }
 
@@ -271,8 +281,8 @@ document.getElementById('home-rest-btn').addEventListener('click', () => {
     switchToRest(false);
 });
 
-document.getElementById('force-work-btn').addEventListener('click', () => switchToWork(true));
-document.getElementById('force-rest-btn').addEventListener('click', () => switchToRest(true));
+document.getElementById('force-work-btn').addEventListener('click', () => switchToWork(false));
+document.getElementById('force-rest-btn').addEventListener('click', () => switchToRest(false));
 
 pauseBtn.addEventListener('click', () => {
     if (isRunning) {
